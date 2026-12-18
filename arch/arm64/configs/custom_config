@@ -1,1 +1,9 @@
+#
+# Scheduler
+#
 CONFIG_SCHED_BORE=y
+
+#
+# Root features
+#
+CONFIG_NOMOUNT=y
