@@ -104,7 +104,7 @@ def main():
         log('Cleaning build output...')
         shutil.rmtree(output_dir)
 
-    make_common = ["KBUILD_BUILD_USER=BAI", "KBUILD_BUILD_HOST=Exynos9611", 'make', 'O=out', 'LLVM=1', 'CROSS_COMPILE=aarch64-linux-gnu-',
+    make_common = ['make', 'KBUILD_BUILD_USER=BAI', 'KBUILD_BUILD_HOST=Exynos9611', 'O=out', 'LLVM=1', 'CROSS_COMPILE=aarch64-linux-gnu-',
                    'CC=clang', 'LD=ld.lld', 'AS=llvm-as', 'AR=llvm-ar',
                    'OBJDUMP=llvm-objdump', 'READELF=llvm-readelf', 'NM=llvm-nm',
                    'OBJCOPY=llvm-objcopy', 'ARCH=arm64', f'-j{os.cpu_count()}']
