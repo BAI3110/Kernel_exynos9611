@@ -4,7 +4,7 @@
 ### AnyKernel setup
 # global properties
 properties() { '
-kernel.string=Everline Kernel
+kernel.string=BAI Kernel
 do.devicecheck=1
 do.modules=0
 do.systemless=1

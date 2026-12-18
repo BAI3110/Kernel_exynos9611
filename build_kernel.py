@@ -90,7 +90,7 @@ def main():
                                      capture_output=True, text=True).stdout.strip()
 
     display_info({
-        'Kernel name': 'Everline Kernel',
+        'Kernel name': 'BAI Kernel',
         'Branch': f'{current_branch}/{current_commit}',
         'Device': args.target,
         'Compiler version': ClangCompiler.get_version(),
@@ -104,7 +104,7 @@ def main():
         log('Cleaning build output...')
         shutil.rmtree(output_dir)
 
-    make_common = ['make', 'O=out', 'LLVM=1', 'CROSS_COMPILE=aarch64-linux-gnu-',
+    make_common = ["KBUILD_BUILD_USER=BAI", "KBUILD_BUILD_HOST=Exynos9611", 'make', 'O=out', 'LLVM=1', 'CROSS_COMPILE=aarch64-linux-gnu-',
                    'CC=clang', 'LD=ld.lld', 'AS=llvm-as', 'AR=llvm-ar',
                    'OBJDUMP=llvm-objdump', 'READELF=llvm-readelf', 'NM=llvm-nm',
                    'OBJCOPY=llvm-objcopy', 'ARCH=arm64', f'-j{os.cpu_count()}']
@@ -136,7 +136,7 @@ def main():
     copy_file(f'{output_dir}/arch/arm64/boot/Image', f'{anykernel3_dir}/Image')
     copy_file(f'{output_dir}/arch/arm64/boot/dtbo-{args.target}.img', f'{anykernel3_dir}/dtbo.img')
     copy_file(f'{output_dir}/arch/arm64/boot/exynos9611.dtb', f'{anykernel3_dir}/dtb')
-    zip_filename = 'Everline-KSUN_{}_{}.zip'.format(
+    zip_filename = 'BAIKernel_{}_{}.zip'.format(
         args.target, datetime.today().strftime('%Y-%m-%d'))
 
     os.chdir(anykernel3_dir)
