@@ -242,7 +242,7 @@ static void vmpressure_work_fn(struct work_struct *work)
  * This function does not return any value.
  */
 void vmpressure(gfp_t gfp, struct mem_cgroup *memcg, bool tree,
-		unsigned long scanned, unsigned long reclaimed)
+		unsigned long scanned, unsigned long reclaimed, int order)
 {
 	struct vmpressure *vmpr = memcg_to_vmpressure(memcg);
 
@@ -269,6 +269,9 @@ void vmpressure(gfp_t gfp, struct mem_cgroup *memcg, bool tree,
 	 * through vmpressure_prio(). But so far, keep calm.
 	 */
 	if (!scanned)
+		return;
+
+	if (!current_is_kswapd() && order > PAGE_ALLOC_COSTLY_ORDER)
 		return;
 
 	if (tree) {
@@ -324,8 +327,11 @@ void vmpressure(gfp_t gfp, struct mem_cgroup *memcg, bool tree,
  *
  * This function does not return any value.
  */
-void vmpressure_prio(gfp_t gfp, struct mem_cgroup *memcg, int prio)
+void vmpressure_prio(gfp_t gfp, struct mem_cgroup *memcg, int prio, int order)
 {
+	if (order > PAGE_ALLOC_COSTLY_ORDER)
+		return;
+
 	/*
 	 * We only use prio for accounting critical level. For more info
 	 * see comment for vmpressure_level_critical_prio variable above.
@@ -340,7 +346,7 @@ void vmpressure_prio(gfp_t gfp, struct mem_cgroup *memcg, int prio)
 	 * to the vmpressure() basically means that we signal 'critical'
 	 * level.
 	 */
-	vmpressure(gfp, memcg, true, vmpressure_win, 0);
+	vmpressure(gfp, memcg, true, vmpressure_win, 0, order);
 }
 
 static enum vmpressure_levels str_to_level(const char *arg)
