@@ -2069,11 +2069,13 @@ static unsigned move_active_pages_to_lru(struct lruvec *lruvec,
 
 	while (!list_empty(list)) {
 		page = lru_to_page(list);
+		list_del(&page->lru);
 		lruvec = mem_cgroup_page_lruvec(page, pgdat);
 
 		VM_BUG_ON_PAGE(PageLRU(page), page);
 		SetPageLRU(page);
 		add_page_to_lru_list(page, lruvec);
+		nr_pages = hpage_nr_pages(page);
 
 		if (put_page_testzero(page)) {
 			del_page_from_lru_list(page, lruvec);
