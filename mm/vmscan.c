@@ -5285,6 +5285,8 @@ void lru_gen_exit_memcg(struct mem_cgroup *memcg)
 
 static int __init init_lru_gen(void)
 {
+	unsigned long total_ram_mb;
+
 	BUILD_BUG_ON(MIN_NR_GENS + 1 >= MAX_NR_GENS);
 	BUILD_BUG_ON(BIT(LRU_GEN_WIDTH) <= MAX_NR_GENS);
 	BUILD_BUG_ON(sizeof(MM_STAT_CODES) != NR_MM_STATS + 1);
@@ -5294,6 +5296,15 @@ static int __init init_lru_gen(void)
 
 	debugfs_create_file("lru_gen", 0644, NULL, NULL, &lru_gen_rw_fops);
 	debugfs_create_file("lru_gen_full", 0444, NULL, NULL, &lru_gen_ro_fops);
+
+	/* Автовыбор min_ttl_ms по объему ОЗУ (4 / 6 / 8 ГБ) */
+	total_ram_mb = (totalram_pages << (PAGE_SHIFT - 10)) >> 10;
+	if (total_ram_mb > 6500)
+		WRITE_ONCE(lru_gen_min_ttl, msecs_to_jiffies(2500));
+	else if (total_ram_mb > 4500)
+		WRITE_ONCE(lru_gen_min_ttl, msecs_to_jiffies(2000));
+	else
+		WRITE_ONCE(lru_gen_min_ttl, msecs_to_jiffies(1200));
 
 	return 0;
 };
@@ -5426,10 +5437,10 @@ static void shrink_node_memcg(struct pglist_data *pgdat, struct mem_cgroup *memc
 	}
 	blk_finish_plug(&plug);
 	sc->nr_reclaimed += nr_reclaimed;
-	
+
 	if (need_memory_boosting(NULL))
 		return;
-	
+
 	/*
 	 * Even if we did not try to evict anon pages at all, we want to
 	 * rebalance the anon lru active/inactive ratio.
